@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders — ShopEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'DM Sans',sans-serif;background:#f7f5f2;min-height:100vh;}
+        .navbar{background:#0d0d0d;padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+        .nav-logo{font-family:'Playfair Display',serif;font-size:22px;color:#c9a96e;}
+        .back-link{color:rgba(255,255,255,0.7);text-decoration:none;font-size:14px;display:flex;align-items:center;gap:8px;transition:color 0.2s;}
+        .back-link:hover{color:#c9a96e;}
+        .page{max-width:860px;margin:40px auto;padding:0 24px;}
+        h1{font-family:'Playfair Display',serif;font-size:36px;color:#1a1a1a;margin-bottom:28px;}
+        .order-card{background:#fff;border-radius:14px;padding:24px 28px;margin-bottom:18px;box-shadow:0 4px 20px rgba(0,0,0,0.07);border:1px solid #e8e3db;}
+        .order-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+        .order-id{font-family:'Playfair Display',serif;font-size:16px;color:#1a1a1a;}
+        .order-date{font-size:13px;color:#888;margin-top:3px;}
+        .badge{display:inline-block;padding:5px 14px;border-radius:50px;font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;}
+        .badge-pending{background:#fef3c7;color:#92400e;}
+        .badge-confirmed{background:#dbeafe;color:#1e40af;}
+        .badge-shipped{background:#ede9fe;color:#5b21b6;}
+        .badge-delivered{background:#d1fae5;color:#065f46;}
+        .badge-cancelled{background:#fee2e2;color:#991b1b;}
+        .products{border-top:1px solid #e8e3db;padding-top:14px;}
+        .prod-row{display:flex;justify-content:space-between;padding:9px 0;font-size:14px;border-bottom:1px dashed #e8e3db;color:#444;}
+        .prod-row:last-child{border-bottom:none;}
+        .order-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid #e8e3db;flex-wrap:wrap;gap:10px;}
+        .order-total{font-size:18px;font-weight:700;color:#1a1a1a;}
+        .btn-cancel{padding:8px 18px;background:#fee2e2;color:#991b1b;border:none;border-radius:7px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;transition:all 0.2s;}
+        .btn-cancel:hover{background:#fecaca;}
+        .empty{text-align:center;padding:80px 20px;}
+        .empty i{font-size:56px;color:#e8e3db;margin-bottom:16px;display:block;}
+        .empty h2{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:8px;color:#1a1a1a;}
+        .empty p{color:#888;margin-bottom:24px;}
+        .btn-shop{padding:12px 28px;background:#0d0d0d;color:white;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;}
+        .loading{text-align:center;padding:60px;color:#888;}
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+    <div class="nav-logo"><i class="fa-solid fa-bag-shopping"></i> ShopEase</div>
+    <div style="width:100px"></div>
+</div>
+
+<div class="page">
+    <h1>My Orders</h1>
+    <div id="orders-container">
+        <div class="loading"><i class="fa-solid fa-spinner fa-spin" style="font-size:28px;margin-bottom:12px;display:block"></i>Loading orders...</div>
+    </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+requireAuth();
+
+const statusMap = {pending:"badge-pending",confirmed:"badge-confirmed",shipped:"badge-shipped",delivered:"badge-delivered",cancelled:"badge-cancelled"};
+
+async function loadOrders(){
+    const c = document.getElementById("orders-container");
+    try{
+        const res = await fetch(`${API}/orders/my-orders`, {headers: authHeaders()});
+        if(res.ok){ renderOrders(await res.json()); }
+        else { renderOrders((JSON.parse(localStorage.getItem("orders"))||[]).reverse(), true); }
+    } catch{ renderOrders((JSON.parse(localStorage.getItem("orders"))||[]).reverse(), true); }
+}
+
+function renderOrders(orders){
+    const c = document.getElementById("orders-container");
+    if(!orders.length){
+        c.innerHTML = `<div class="empty">
+            <i class="fa-solid fa-box-open"></i>
+            <h2>No orders yet</h2>
+            <p>Start shopping to see your orders here</p>
+            <a href="index.html"><button class="btn-shop">Shop Now</button></a>
+        </div>`; return;
+    }
+    c.innerHTML = orders.map(order => {
+        const items = order.items || order.products || [];
+        const status = order.status || "pending";
+        const id = order._id ? order._id.substring(0,10)+"..." : "#"+String(order.id).substring(0,8);
+        const date = order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : order.orderDate;
+        return `<div class="order-card">
+            <div class="order-head">
+                <div><div class="order-id">Order ${id}</div><div class="order-date">${date}</div></div>
+                <span class="badge ${statusMap[status]||'badge-pending'}">${status}</span>
+            </div>
+            <div class="products">
+                ${items.map(i=>`<div class="prod-row"><span>${i.name} <span style="color:#aaa">× ${i.quantity}</span></span><span style="font-weight:600">₹${(i.price*i.quantity).toLocaleString('en-IN')}</span></div>`).join("")}
+            </div>
+            <div class="order-foot">
+                <div class="order-total">Total: ₹${order.totalAmount?.toLocaleString('en-IN')}</div>
+                ${(status==='pending'||status==='confirmed') && order._id ? `<button class="btn-cancel" onclick="cancelOrder('${order._id}',this)">Cancel Order</button>` : ''}
+            </div>
+        </div>`;
+    }).join("");
+}
+
+async function cancelOrder(id, btn){
+    if(!confirm("Cancel this order?")) return;
+    btn.disabled=true; btn.innerText="Cancelling...";
+    try{
+        const res = await fetch(`${API}/orders/${id}/cancel`,{method:"PUT",headers:authHeaders()});
+        if(res.ok) loadOrders();
+        else{ alert("Could not cancel"); btn.disabled=false; btn.innerText="Cancel Order"; }
+    } catch{ alert("Error"); btn.disabled=false; btn.innerText="Cancel Order"; }
+}
+loadOrders();
+</script>
+</body>
+</html>

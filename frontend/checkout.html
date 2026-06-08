@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Checkout</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <div class="checkout-box">
+
+        <h1>Checkout</h1>
+
+        <input type="text" placeholder="Enter Name">
+
+        <input type="text" placeholder="Enter Address">
+
+        <input type="text" placeholder="Enter Phone Number">
+
+        <button onclick="placeOrder()">
+            Place Order
+        </button>
+
+    </div>
+
+    <script>
+
+    function placeOrder(){
+
+        localStorage.removeItem("cart");
+
+        window.location.href =
+            "order-success.html";
+    }
+
+    </script>
+
+</body>
+
+</html>
+

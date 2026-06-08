@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Placed — ShopEase</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .success-body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); }
+        .success-box { background: var(--surface); border-radius: 20px; padding: 60px 48px; text-align: center; box-shadow: var(--shadow-lg); border: 1px solid var(--border); max-width: 480px; width: 90%; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        .check-circle { width: 80px; height: 80px; background: #d1fae5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-size: 36px; }
+        .success-title { font-family: var(--font-display); font-size: 32px; color: var(--success); margin-bottom: 12px; }
+        .success-sub { color: var(--muted); font-size: 15px; line-height: 1.6; margin-bottom: 32px; }
+    </style>
+</head>
+<body>
+<div class="success-body">
+    <div class="success-box">
+        <div class="check-circle">✅</div>
+        <h1 class="success-title">Order Placed!</h1>
+        <p class="success-sub">Thank you for shopping with ShopEase. Your order has been confirmed and will be delivered soon.</p>
+        <div style="display:flex;flex-direction:column;gap:10px">
+            <a href="orders.html" style="text-decoration:none">
+                <button class="btn btn-primary" style="font-size:15px;padding:14px">
+                    <i class="fa-solid fa-box" style="margin-right:8px"></i>Track My Order
+                </button>
+            </a>
+            <a href="index.html" style="text-decoration:none">
+                <button class="btn btn-outline" style="font-size:15px;padding:14px">Continue Shopping</button>
+            </a>
+        </div>
+    </div>
+</div>
+<script src="auth.js"></script>
+</body>
+</html>

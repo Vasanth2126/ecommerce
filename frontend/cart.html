@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart — ShopEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'DM Sans',sans-serif;background:#f7f5f2;min-height:100vh;}
+        .navbar{background:#0d0d0d;padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+        .nav-logo{font-family:'Playfair Display',serif;font-size:22px;color:#c9a96e;}
+        .back-link{color:rgba(255,255,255,0.7);text-decoration:none;font-size:14px;display:flex;align-items:center;gap:8px;transition:color 0.2s;}
+        .back-link:hover{color:#c9a96e;}
+        .page{max-width:1100px;margin:40px auto;padding:0 24px;}
+        h1{font-family:'Playfair Display',serif;font-size:36px;color:#1a1a1a;margin-bottom:28px;}
+        .grid{display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start;}
+        .cart-item{background:#fff;border-radius:14px;padding:20px 24px;margin-bottom:14px;box-shadow:0 4px 20px rgba(0,0,0,0.07);border:1px solid #e8e3db;display:flex;gap:16px;align-items:center;}
+        .cart-item img{width:90px;height:90px;object-fit:cover;border-radius:10px;background:#f0ede8;flex-shrink:0;}
+        .item-info{flex:1;}
+        .item-name{font-family:'Playfair Display',serif;font-size:17px;color:#1a1a1a;margin-bottom:4px;}
+        .item-price{color:#888;font-size:14px;margin-bottom:12px;}
+        .qty-row{display:flex;align-items:center;gap:10px;}
+        .qty-btn{width:32px;height:32px;border:1.5px solid #e8e3db;background:transparent;border-radius:7px;cursor:pointer;font-size:17px;color:#1a1a1a;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+        .qty-btn:hover{background:#0d0d0d;color:white;border-color:#0d0d0d;}
+        .qty-val{font-weight:700;min-width:28px;text-align:center;font-size:16px;}
+        .item-total{font-weight:700;font-size:18px;color:#1a1a1a;}
+        .del-btn{background:none;border:none;color:#c0392b;cursor:pointer;font-size:17px;padding:6px;transition:transform 0.2s;}
+        .del-btn:hover{transform:scale(1.2);}
+        .item-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px;}
+        .summary{background:#fff;border-radius:14px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,0.07);border:1px solid #e8e3db;position:sticky;top:84px;}
+        .summary h3{font-family:'Playfair Display',serif;font-size:22px;color:#1a1a1a;margin-bottom:20px;}
+        .s-row{display:flex;justify-content:space-between;font-size:14px;color:#888;margin-bottom:10px;}
+        .s-total{display:flex;justify-content:space-between;font-size:20px;font-weight:700;color:#1a1a1a;padding-top:16px;border-top:1.5px solid #e8e3db;margin-top:8px;}
+        .free-ship{font-size:12px;color:#1a7a4a;margin-bottom:8px;}
+        .btn-primary{width:100%;padding:14px;background:#0d0d0d;color:white;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;margin-top:16px;transition:background 0.2s;}
+        .btn-primary:hover{background:#222;}
+        .btn-outline{width:100%;padding:12px;background:transparent;color:#1a1a1a;border:1.5px solid #e8e3db;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;margin-top:10px;transition:all 0.2s;}
+        .btn-outline:hover{border-color:#1a1a1a;}
+        .empty{text-align:center;padding:80px 20px;grid-column:1/-1;}
+        .empty i{font-size:56px;color:#e8e3db;margin-bottom:16px;display:block;}
+        .empty h2{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:8px;color:#1a1a1a;}
+        .empty p{color:#888;margin-bottom:24px;}
+        @media(max-width:768px){.grid{grid-template-columns:1fr;}.summary{position:static;}.cart-item img{width:70px;height:70px;}}
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+    <div class="nav-logo"><i class="fa-solid fa-bag-shopping"></i> ShopEase</div>
+    <div style="width:100px"></div>
+</div>
+
+<div class="page">
+    <h1>Shopping Cart</h1>
+    <div class="grid" id="cart-grid"></div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+requireAuth();
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function render(){
+    const grid = document.getElementById("cart-grid");
+    if(cart.length === 0){
+        grid.innerHTML = `<div class="empty">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <h2>Your cart is empty</h2>
+            <p>Add some products to get started</p>
+            <a href="index.html"><button class="btn-primary" style="width:auto;padding:12px 28px">Continue Shopping</button></a>
+        </div>`;
+        return;
+    }
+    let subtotal = cart.reduce((s,i) => s + i.price * i.quantity, 0);
+    const shipping = subtotal > 500 ? 0 : 49;
+    const total = subtotal + shipping;
+
+    grid.innerHTML = `
+    <div>
+        ${cart.map((item,i) => `
+        <div class="cart-item">
+            <img src="${item.image||'https://via.placeholder.com/90'}" onerror="this.src='https://via.placeholder.com/90'" alt="${item.name}"/>
+            <div class="item-info">
+                <div class="item-name">${item.name}</div>
+                <div class="item-price">₹${item.price.toLocaleString('en-IN')} each</div>
+                <div class="qty-row">
+                    <button class="qty-btn" onclick="change(${i},-1)">−</button>
+                    <span class="qty-val">${item.quantity}</span>
+                    <button class="qty-btn" onclick="change(${i},1)">+</button>
+                </div>
+            </div>
+            <div class="item-right">
+                <div class="item-total">₹${(item.price*item.quantity).toLocaleString('en-IN')}</div>
+                <button class="del-btn" onclick="remove(${i})"><i class="fa-solid fa-trash"></i></button>
+            </div>
+        </div>`).join("")}
+    </div>
+    <div class="summary">
+        <h3>Order Summary</h3>
+        <div class="s-row"><span>Subtotal (${cart.length} items)</span><span>₹${subtotal.toLocaleString('en-IN')}</span></div>
+        <div class="s-row"><span>Shipping</span><span style="color:${shipping===0?'#1a7a4a':'#1a1a1a'}">${shipping===0?'FREE':'₹'+shipping}</span></div>
+        ${shipping===0 ? `<p class="free-ship">🎉 You've unlocked free shipping!</p>` : `<p style="font-size:12px;color:#888;margin-bottom:8px">Add ₹${500-subtotal} more for free shipping</p>`}
+        <div class="s-total"><span>Total</span><span>₹${total.toLocaleString('en-IN')}</span></div>
+        <button class="btn-primary" onclick="checkout()">Proceed to Checkout →</button>
+        <a href="index.html" style="text-decoration:none"><button class="btn-outline">Continue Shopping</button></a>
+    </div>`;
+}
+
+function change(i, d){
+    cart[i].quantity += d;
+    if(cart[i].quantity <= 0) cart.splice(i,1);
+    save();
+}
+function remove(i){ cart.splice(i,1); save(); }
+function save(){ localStorage.setItem("cart", JSON.stringify(cart)); render(); }
+function checkout(){
+    if(!cart.length){ alert("Cart is empty"); return; }
+    window.location.href = "payment.html";
+}
+render();
+</script>
+</body>
+</html>

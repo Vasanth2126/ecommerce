@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product — ShopEase</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<div class="navbar">
+    <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+    <div class="logo"><i class="fa-solid fa-bag-shopping"></i> ShopEase</div>
+    <div style="width:120px"></div>
+</div>
+
+<div class="page-content" style="max-width:580px">
+    <h1 class="section-title">Add Product</h1>
+    <div class="card">
+        <div class="form-group"><label>Product Name</label><input type="text" id="name" placeholder="e.g. Sony WH-1000XM5"></div>
+        <div class="form-group"><label>Price (₹)</label><input type="number" id="price" placeholder="e.g. 29999"></div>
+        <div class="form-group"><label>Category</label>
+            <select id="category">
+                <option value="">Select category</option>
+                <option value="Mobile">Mobile</option>
+                <option value="TV">TV</option>
+                <option value="Headphone">Headphone</option>
+                <option value="Keyboard">Keyboard</option>
+                <option value="Gaming">Gaming</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="form-group"><label>Stock Quantity</label><input type="number" id="stock" placeholder="e.g. 50"></div>
+        <div class="form-group"><label>Image URL</label><input type="text" id="image" placeholder="https://..."></div>
+        <div class="form-group"><label>Description</label><textarea id="description" placeholder="Describe the product..."></textarea></div>
+
+        <div id="preview" style="display:none;margin-bottom:20px">
+            <label style="font-size:12px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:block">Image Preview</label>
+            <img id="preview-img" style="width:100%;height:200px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--border)"/>
+        </div>
+
+        <button class="btn btn-primary" style="font-size:15px;padding:14px" onclick="addProduct()" id="add-btn">
+            <i class="fa-solid fa-plus" style="margin-right:8px"></i>Add Product
+        </button>
+        <p id="success-msg" style="color:var(--success);font-size:14px;margin-top:12px;display:none">✓ Product added successfully!</p>
+        <p id="error-msg" style="color:var(--danger);font-size:14px;margin-top:12px;display:none"></p>
+    </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+requireAuth();
+
+document.getElementById("image").addEventListener("input", function() {
+    const url = this.value.trim();
+    const preview = document.getElementById("preview");
+    const img = document.getElementById("preview-img");
+    if (url) { preview.style.display = "block"; img.src = url; }
+    else { preview.style.display = "none"; }
+});
+
+async function addProduct() {
+    const name = document.getElementById("name").value.trim();
+    const price = document.getElementById("price").value;
+    const category = document.getElementById("category").value;
+    const stock = document.getElementById("stock").value;
+    const image = document.getElementById("image").value.trim();
+    const description = document.getElementById("description").value.trim();
+
+    const errorMsg = document.getElementById("error-msg");
+    const successMsg = document.getElementById("success-msg");
+    errorMsg.style.display = "none";
+    successMsg.style.display = "none";
+
+    if (!name || !price || !category) {
+        errorMsg.innerText = "Name, price, and category are required";
+        errorMsg.style.display = "block"; return;
+    }
+
+    const btn = document.getElementById("add-btn");
+    btn.disabled = true; btn.innerText = "Adding...";
+
+    try {
+        const res = await fetch(`${API}/products`, {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify({ name, price: Number(price), category, stock: Number(stock) || 0, image, description })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+            successMsg.style.display = "block";
+            document.querySelectorAll("input, textarea, select").forEach(el => el.value = "");
+            document.getElementById("preview").style.display = "none";
+        } else {
+            errorMsg.innerText = data.message || "Failed to add product";
+            errorMsg.style.display = "block";
+        }
+    } catch {
+        errorMsg.innerText = "Connection error. Is the server running?";
+        errorMsg.style.display = "block";
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-plus" style="margin-right:8px"></i>Add Product';
+    }
+}
+</script>
+</body>
+</html>

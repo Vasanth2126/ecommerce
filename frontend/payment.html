@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout — ShopEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'DM Sans',sans-serif;background:#f7f5f2;min-height:100vh;}
+
+        /* NAVBAR */
+        .navbar{background:#0d0d0d;padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+        .nav-logo{font-family:'Playfair Display',serif;font-size:22px;color:#c9a96e;}
+        .back-link{color:rgba(255,255,255,0.7);text-decoration:none;font-size:14px;display:flex;align-items:center;gap:8px;transition:color 0.2s;}
+        .back-link:hover{color:#c9a96e;}
+
+        /* LAYOUT */
+        .page{max-width:1060px;margin:40px auto;padding:0 24px;}
+        h1{font-family:'Playfair Display',serif;font-size:36px;color:#1a1a1a;margin-bottom:28px;}
+        .grid{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start;}
+
+        /* CARDS */
+        .card{background:#fff;border-radius:14px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,0.07);border:1px solid #e8e3db;margin-bottom:20px;}
+        .card:last-child{margin-bottom:0;}
+        .card-title{font-family:'Playfair Display',serif;font-size:20px;color:#1a1a1a;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+        .card-title i{color:#c9a96e;font-size:18px;}
+
+        /* FORM */
+        .form-group{margin-bottom:16px;}
+        .form-group label{display:block;font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#888;margin-bottom:7px;}
+        .form-group input{width:100%;padding:12px 16px;border:1.5px solid #e8e3db;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;color:#1a1a1a;outline:none;transition:all 0.2s;background:#fff;}
+        .form-group input:focus{border-color:#c9a96e;box-shadow:0 0 0 3px rgba(201,169,110,0.12);}
+        .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+        /* PAYMENT TABS */
+        .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px;}
+        .tab{padding:12px 8px;border:1.5px solid #e8e3db;border-radius:10px;cursor:pointer;text-align:center;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:#888;transition:all 0.2s;background:#fff;}
+        .tab:hover{border-color:#c9a96e;color:#c9a96e;}
+        .tab.active{border-color:#c9a96e;background:rgba(201,169,110,0.08);color:#a8864e;}
+        .tab i{display:block;font-size:20px;margin-bottom:6px;}
+        .tab-panel{display:none;}
+        .tab-panel.active{display:block;}
+        .cod-box{padding:24px;background:#f7f5f2;border-radius:10px;text-align:center;color:#888;}
+        .cod-box i{font-size:32px;color:#c9a96e;margin-bottom:10px;display:block;}
+        .cod-box p{font-size:14px;line-height:1.6;}
+
+        /* SUMMARY CARD */
+        .summary{background:#fff;border-radius:14px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,0.07);border:1px solid #e8e3db;position:sticky;top:84px;}
+        .summary-title{font-family:'Playfair Display',serif;font-size:20px;color:#1a1a1a;margin-bottom:20px;}
+        .order-item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed #e8e3db;font-size:14px;color:#444;}
+        .order-item:last-of-type{border-bottom:none;}
+        .order-item span:last-child{font-weight:600;color:#1a1a1a;}
+        .divider{border:none;border-top:1.5px solid #e8e3db;margin:16px 0;}
+        .s-row{display:flex;justify-content:space-between;font-size:14px;color:#888;margin-bottom:10px;}
+        .s-total{display:flex;justify-content:space-between;font-size:20px;font-weight:700;color:#1a1a1a;padding-top:14px;border-top:1.5px solid #e8e3db;}
+        .pay-btn{width:100%;padding:15px;background:#0d0d0d;color:white;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:20px;transition:background 0.2s;letter-spacing:0.3px;}
+        .pay-btn:hover{background:#222;}
+        .secure{display:flex;align-items:center;justify-content:center;gap:8px;color:#aaa;font-size:12px;margin-top:14px;}
+
+        @media(max-width:768px){
+            .grid{grid-template-columns:1fr;}
+            .summary{position:static;}
+            .two-col{grid-template-columns:1fr;}
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <a href="cart.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Cart</a>
+    <div class="nav-logo"><i class="fa-solid fa-bag-shopping"></i> ShopEase</div>
+    <div style="width:120px"></div>
+</div>
+
+<div class="page">
+    <h1>Checkout</h1>
+    <div class="grid">
+
+        <div>
+            <!-- SHIPPING -->
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-location-dot"></i> Shipping Address</div>
+                <div class="two-col">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="ship-name" placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="ship-phone" placeholder="+91 98765 43210">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Street Address</label>
+                    <input type="text" id="ship-street" placeholder="123 Main Street, Apt 4B">
+                </div>
+                <div class="two-col">
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" id="ship-city" placeholder="Chennai">
+                    </div>
+                    <div class="form-group">
+                        <label>Pincode</label>
+                        <input type="text" id="ship-pincode" placeholder="600001">
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAYMENT -->
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-credit-card"></i> Payment Method</div>
+
+                <div class="tabs">
+                    <div class="tab active" onclick="selectTab('card',this)">
+                        <i class="fa-solid fa-credit-card"></i> Card
+                    </div>
+                    <div class="tab" onclick="selectTab('upi',this)">
+                        <i class="fa-solid fa-mobile-screen"></i> UPI
+                    </div>
+                    <div class="tab" onclick="selectTab('cod',this)">
+                        <i class="fa-solid fa-truck"></i> Cash on Delivery
+                    </div>
+                </div>
+
+                <!-- CARD -->
+                <div class="tab-panel active" id="tab-card">
+                    <div class="form-group">
+                        <label>Cardholder Name</label>
+                        <input type="text" id="card-name" placeholder="Name on card">
+                    </div>
+                    <div class="form-group">
+                        <label>Card Number</label>
+                        <input type="text" id="card-num" placeholder="•••• •••• •••• ••••" maxlength="19" oninput="fmtCard(this)">
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label>Expiry Date</label>
+                            <input type="text" id="card-expiry" placeholder="MM / YY" maxlength="7" oninput="fmtExpiry(this)">
+                        </div>
+                        <div class="form-group">
+                            <label>CVV</label>
+                            <input type="password" id="card-cvv" placeholder="•••" maxlength="3">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UPI -->
+                <div class="tab-panel" id="tab-upi">
+                    <div class="form-group">
+                        <label>UPI ID</label>
+                        <input type="text" id="upi-id" placeholder="yourname@upi">
+                    </div>
+                </div>
+
+                <!-- COD -->
+                <div class="tab-panel" id="tab-cod">
+                    <div class="cod-box">
+                        <i class="fa-solid fa-truck-fast"></i>
+                        <p>Pay when your order arrives at your doorstep.<br>No extra charges for Cash on Delivery.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ORDER SUMMARY -->
+        <div class="summary">
+            <div class="summary-title">Order Summary</div>
+            <div id="order-items"></div>
+            <hr class="divider">
+            <div class="s-row"><span>Subtotal</span><span id="subtotal-val">₹0</span></div>
+            <div class="s-row"><span>Shipping</span><span id="shipping-val">₹49</span></div>
+            <div class="s-total"><span>Total</span><span id="total-val">₹0</span></div>
+            <button class="pay-btn" onclick="makePayment()">
+                <i class="fa-solid fa-lock" style="margin-right:8px"></i>Confirm & Pay
+            </button>
+            <div class="secure">
+                <i class="fa-solid fa-shield-halved"></i>
+                Secured with 256-bit encryption
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+requireAuth();
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let selectedPayment = "card";
+
+function selectTab(tab, el){
+    selectedPayment = tab;
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    el.classList.add("active");
+    document.getElementById(`tab-${tab}`).classList.add("active");
+}
+
+function fmtCard(el){
+    let v = el.value.replace(/\D/g,"").substring(0,16);
+    el.value = v.replace(/(.{4})/g,"$1 ").trim();
+}
+
+function fmtExpiry(el){
+    let v = el.value.replace(/\D/g,"");
+    if(v.length >= 2) v = v.substring(0,2) + " / " + v.substring(2,4);
+    el.value = v;
+}
+
+function loadSummary(){
+    if(!cart.length){ window.location.href="cart.html"; return; }
+    let subtotal = cart.reduce((s,i) => s + i.price * i.quantity, 0);
+    let shipping = subtotal > 500 ? 0 : 49;
+    let total = subtotal + shipping;
+
+    document.getElementById("order-items").innerHTML = cart.map(i => `
+        <div class="order-item">
+            <span>${i.name} <span style="color:#aaa;font-size:12px">× ${i.quantity}</span></span>
+            <span>₹${(i.price*i.quantity).toLocaleString('en-IN')}</span>
+        </div>`).join("");
+
+    document.getElementById("subtotal-val").innerText = `₹${subtotal.toLocaleString('en-IN')}`;
+    document.getElementById("shipping-val").innerHTML = shipping === 0
+        ? `<span style="color:#1a7a4a;font-weight:600">FREE</span>`
+        : `₹${shipping}`;
+    document.getElementById("total-val").innerText = `₹${total.toLocaleString('en-IN')}`;
+}
+
+async function makePayment(){
+    const name   = document.getElementById("ship-name").value.trim();
+    const phone  = document.getElementById("ship-phone").value.trim();
+    const street = document.getElementById("ship-street").value.trim();
+    const city   = document.getElementById("ship-city").value.trim();
+    const pincode= document.getElementById("ship-pincode").value.trim();
+
+    if(!name || !street || !city || !pincode){ alert("Please fill in all shipping details"); return; }
+
+    if(selectedPayment === "card"){
+        const cn = document.getElementById("card-num").value.trim();
+        const ex = document.getElementById("card-expiry").value.trim();
+        const cv = document.getElementById("card-cvv").value.trim();
+        if(!cn || !ex || !cv){ alert("Please fill in card details"); return; }
+    } else if(selectedPayment === "upi"){
+        const upi = document.getElementById("upi-id").value.trim();
+        if(!upi || !upi.includes("@")){ alert("Enter a valid UPI ID"); return; }
+    }
+
+    let subtotal = cart.reduce((s,i) => s + i.price * i.quantity, 0);
+    let shipping = subtotal > 500 ? 0 : 49;
+    let total = subtotal + shipping;
+
+    try{
+        const res = await fetch(`${API}/orders`,{
+            method:"POST",
+            headers: authHeaders(),
+            body: JSON.stringify({
+                customerName: name,
+                products: cart,
+                totalAmount: total,
+                paymentMethod: selectedPayment,
+                shippingAddress: { street, city, pincode }
+            })
+        });
+        if(res.ok){
+            localStorage.removeItem("cart");
+            window.location.href = "success.html";
+        } else {
+            const d = await res.json();
+            alert(d.message || "Order failed. Try again.");
+        }
+    } catch{
+        // Fallback to localStorage
+        let orders = JSON.parse(localStorage.getItem("orders")) || [];
+        orders.push({id:Date.now(), items:cart, totalAmount:total, orderDate:new Date().toLocaleString(), status:"pending"});
+        localStorage.setItem("orders", JSON.stringify(orders));
+        localStorage.removeItem("cart");
+        window.location.href = "success.html";
+    }
+}
+
+loadSummary();
+</script>
+</body>
+</html>

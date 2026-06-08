@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Product Details</title>
+
+    <style>
+
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial;
+        }
+
+        body{
+            background: #f4f4f4;
+        }
+
+        .navbar{
+            background: #111827;
+            color: white;
+            padding: 15px 30px;
+        }
+
+        .navbar a{
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+        }
+
+        .product-container{
+            width: 90%;
+            max-width: 1000px;
+            margin: 50px auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            gap: 30px;
+            padding: 30px;
+            box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+
+            animation: fadeIn 0.5s ease;
+        }
+
+        .product-image{
+            flex: 1;
+        }
+
+        .product-image img{
+            width: 100%;
+            border-radius: 10px;
+            height: 400px;
+            object-fit: cover;
+        }
+
+        .product-details{
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .product-details h2{
+            font-size: 35px;
+            margin-bottom: 20px;
+            color: #111827;
+        }
+
+        .product-details p{
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .price{
+            font-size: 30px;
+            color: #2563eb;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        button{
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            background: #111827;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover{
+            background: #2563eb;
+        }
+
+        .quantity-box{
+            display:flex;
+            align-items:center;
+            gap:15px;
+            margin-bottom:20px;
+        }
+
+        .quantity-box button{
+            width:40px;
+            height:40px;
+            padding:0;
+            font-size:20px;
+        }
+
+        .quantity-box span{
+            font-size:22px;
+            font-weight:bold;
+        }
+
+        @keyframes fadeIn{
+
+            from{
+                opacity:0;
+                transform:translateY(20px);
+            }
+
+            to{
+                opacity:1;
+                transform:translateY(0);
+            }
+        }
+
+        @media(max-width: 768px){
+
+            .product-container{
+                flex-direction: column;
+                padding:20px;
+            }
+
+            .product-image img{
+                height:300px;
+            }
+
+            .product-details h2{
+                font-size: 28px;
+            }
+
+            .product-details p{
+                font-size: 16px;
+            }
+
+            .price{
+                font-size: 24px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="navbar">
+
+    <a href="index.html">
+        ← Back To Home
+    </a>
+
+</div>
+
+<div class="product-container" id="product-details">
+
+</div>
+
+<script>
+
+async function loadProduct(){
+
+    try{
+
+        const params = new URLSearchParams(window.location.search);
+
+        const id = params.get("id");
+
+        const response = await fetch("http://localhost:5000/api/products");
+
+        const products = await response.json();
+
+        const product = products.find(p => p._id === id);
+
+        const productDetails = document.getElementById("product-details");
+
+        productDetails.innerHTML = `
+
+            <div class="product-image">
+
+                <img src="${product.image}" />
+
+            </div>
+
+            <div class="product-details">
+
+                <h2>${product.name}</h2>
+
+                <p>${product.description}</p>
+
+                <div class="price">
+                    ₹${product.price}
+                </div>
+
+                <div class="quantity-box">
+
+                    <button onclick="decreaseQty()">
+                        -
+                    </button>
+
+                    <span id="quantity">
+                        1
+                    </span>
+
+                    <button onclick="increaseQty()">
+                        +
+                    </button>
+
+                </div>
+
+                <button onclick='addToCart("${product.name}", ${product.price})'>
+                    Add To Cart
+                </button>
+
+            </div>
+
+        `;
+
+    } catch(error){
+
+        console.log(error);
+
+        alert("Failed To Load Product");
+    }
+}
+
+function increaseQty(){
+
+    const quantity = document.getElementById("quantity");
+
+    let qty = parseInt(quantity.innerText);
+
+    qty++;
+
+    quantity.innerText = qty;
+}
+
+function decreaseQty(){
+
+    const quantity = document.getElementById("quantity");
+
+    let qty = parseInt(quantity.innerText);
+
+    if(qty > 1){
+
+        qty--;
+
+        quantity.innerText = qty;
+    }
+}
+
+function addToCart(name, price){
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    const quantity = parseInt(
+        document.getElementById("quantity").innerText
+    );
+
+    let existingProduct = cart.find(item => item.name === name);
+
+    if(existingProduct){
+
+        existingProduct.quantity += quantity;
+
+    } else {
+
+        cart.push({
+            name,
+            price,
+            quantity
+        });
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    alert(name + " Added To Cart");
+}
+
+loadProduct();
+
+</script>
+
+</body>
+
+</html>

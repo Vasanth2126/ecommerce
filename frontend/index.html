@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopEase — Trending Products</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+<div class="navbar">
+    <div class="logo">
+        <i class="fa-solid fa-bag-shopping"></i> ShopEase
+    </div>
+    <div class="nav-links">
+        <a href="profile.html" style="text-decoration:none">
+            <div class="profile-box">
+                <i class="fa-solid fa-user"></i>
+                <span id="user-name">Account</span>
+            </div>
+        </a>
+        <a href="orders.html">
+            <button><i class="fa-solid fa-box" style="margin-right:6px"></i>Orders</button>
+        </a>
+        <a href="cart.html">
+            <button><i class="fa-solid fa-cart-shopping" style="margin-right:6px"></i>Cart (<span id="cart-count">0</span>)</button>
+        </a>
+        <a href="wishlist.html">
+            <button><i class="fa-solid fa-heart" style="margin-right:6px"></i>Wishlist (<span id="wishlist-count">0</span>)</button>
+        </a>
+        <button onclick="toggleDarkMode()"><i class="fa-solid fa-moon" style="margin-right:6px"></i>Dark Mode</button>
+        <button onclick="logoutUser()" style="background:rgba(192,57,43,0.2);border-color:rgba(192,57,43,0.4);color:#e88">
+            <i class="fa-solid fa-right-from-bracket" style="margin-right:6px"></i>Logout
+        </button>
+    </div>
+</div>
+
+<h1 class="main-heading">Trending <span>Products</span></h1>
+
+<div class="category-buttons">
+    <button onclick="filterProducts('All')" class="active">All</button>
+    <button onclick="filterProducts('Mobile')">📱 Mobile</button>
+    <button onclick="filterProducts('TV')">📺 TV</button>
+    <button onclick="filterProducts('Headphone')">🎧 Headphone</button>
+    <button onclick="filterProducts('Keyboard')">⌨️ Keyboard</button>
+    <button onclick="filterProducts('Gaming')">🎮 Gaming</button>
+</div>
+
+<div class="search-container">
+    <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Search products..." onkeyup="searchProducts()">
+    </div>
+</div>
+
+<div id="product-list"></div>
+
+<button id="topBtn" onclick="scrollToTop()" title="Back to top">↑</button>
+<div id="toast"></div>
+
+<script src="auth.js"></script>
+<script>
+requireAuth();
+initNavbar();
+
+const user = getUser();
+if (user) document.getElementById("user-name").innerText = user.name;
+
+function toggleDarkMode() {
+    document.body.classList.toggle("dark-mode");
+    localStorage.setItem("darkMode", document.body.classList.contains("dark-mode"));
+}
+
+if (localStorage.getItem("darkMode") === "true") document.body.classList.add("dark-mode");
+
+window.onscroll = function () {
+    const btn = document.getElementById("topBtn");
+    btn.style.display = (document.documentElement.scrollTop > 200) ? "flex" : "none";
+};
+
+function scrollToTop() { window.scrollTo({ top: 0, behavior: "smooth" }); }
+</script>
+<script src="script.js"></script>
+</body>
+</html>

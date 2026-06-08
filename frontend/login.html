@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — ShopEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0d0d0d 0%,#1a1a2e 50%,#16213e 100%);padding:20px;}
+        .card{background:#fff;width:100%;max-width:420px;border-radius:20px;padding:48px 40px;box-shadow:0 24px 80px rgba(0,0,0,0.4);}
+        .logo{text-align:center;font-family:'Playfair Display',serif;font-size:26px;color:#c9a96e;margin-bottom:6px;}
+        h2{text-align:center;font-family:'Playfair Display',serif;font-size:26px;color:#1a1a1a;margin-bottom:4px;}
+        .subtitle{text-align:center;color:#888;font-size:14px;margin-bottom:32px;}
+        .form-group{margin-bottom:18px;}
+        .form-group label{display:block;font-size:12px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:#888;margin-bottom:8px;}
+        .input-wrap{position:relative;}
+        .input-wrap i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#aaa;font-size:14px;}
+        .input-wrap input{width:100%;padding:13px 16px 13px 42px;border:1.5px solid #e8e3db;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:15px;color:#1a1a1a;outline:none;transition:all 0.2s;}
+        .input-wrap input:focus{border-color:#c9a96e;box-shadow:0 0 0 3px rgba(201,169,110,0.12);}
+        .error{color:#c0392b;font-size:13px;margin-top:8px;display:none;padding:10px 14px;background:#fef2f2;border-radius:6px;border-left:3px solid #c0392b;}
+        .btn{width:100%;padding:14px;font-size:15px;margin-top:8px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;background:#0d0d0d;color:white;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:10px;}
+        .btn:hover{background:#222;}
+        .btn:disabled{opacity:0.7;cursor:not-allowed;}
+        .footer{text-align:center;margin-top:24px;color:#888;font-size:14px;}
+        .footer a{color:#c9a96e;text-decoration:none;font-weight:600;}
+        .footer a:hover{text-decoration:underline;}
+        .spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;display:none;}
+        @keyframes spin{to{transform:rotate(360deg);}}
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="logo"><i class="fa-solid fa-bag-shopping"></i> ShopEase</div>
+    <h2>Welcome back</h2>
+    <p class="subtitle">Sign in to your account</p>
+
+    <div class="form-group">
+        <label>Email Address</label>
+        <div class="input-wrap">
+            <i class="fa-solid fa-envelope"></i>
+            <input type="email" id="email" placeholder="you@example.com">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="password" placeholder="Enter your password">
+        </div>
+    </div>
+
+    <div class="error" id="error-msg"></div>
+
+    <button class="btn" onclick="loginUser()" id="login-btn">
+        <span id="btn-text">Sign In</span>
+        <div class="spinner" id="spinner"></div>
+    </button>
+
+    <p class="footer">Don't have an account? <a href="register.html">Create one</a></p>
+</div>
+
+<script src="auth.js"></script>
+<script>
+if(isLoggedIn()) window.location.href = "index.html";
+
+async function loginUser(){
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const btn = document.getElementById("login-btn");
+    const btnText = document.getElementById("btn-text");
+    const spinner = document.getElementById("spinner");
+    const errorMsg = document.getElementById("error-msg");
+
+    errorMsg.style.display = "none";
+    if(!email || !password){ showError("Please fill in all fields"); return; }
+    if(!email.includes("@")){ showError("Enter a valid email"); return; }
+
+    btn.disabled = true; btnText.style.display = "none"; spinner.style.display = "block";
+
+    try{
+        const res = await fetch(`${API}/users/login`,{
+            method:"POST", headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({email, password})
+        });
+        const data = await res.json();
+        if(res.ok){
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("user", JSON.stringify(data.user));
+            localStorage.setItem("userEmail", data.user.email);
+            localStorage.setItem("userName", data.user.name);
+            localStorage.setItem("userRole", data.user.role);
+            window.location.href = "index.html";
+        } else { showError(data.message || "Login failed"); }
+    } catch(e){ showError("Connection error. Is the server running?"); }
+    finally{ btn.disabled=false; btnText.style.display="block"; spinner.style.display="none"; }
+}
+
+function showError(msg){
+    const el = document.getElementById("error-msg");
+    el.innerText = msg; el.style.display = "block";
+}
+document.addEventListener("keydown", e => { if(e.key==="Enter") loginUser(); });
+</script>
+</body>
+</html>

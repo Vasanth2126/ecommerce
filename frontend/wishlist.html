@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wishlist — ShopEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'DM Sans',sans-serif;background:#f7f5f2;min-height:100vh;}
+        .navbar{background:#0d0d0d;padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+        .nav-logo{font-family:'Playfair Display',serif;font-size:22px;color:#c9a96e;}
+        .back-link{color:rgba(255,255,255,0.7);text-decoration:none;font-size:14px;display:flex;align-items:center;gap:8px;transition:color 0.2s;}
+        .back-link:hover{color:#c9a96e;}
+        .page{max-width:1100px;margin:40px auto;padding:0 24px;}
+        h1{font-family:'Playfair Display',serif;font-size:36px;color:#1a1a1a;margin-bottom:28px;}
+        .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px;}
+        .card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.07);border:1px solid #e8e3db;transition:transform 0.3s;}
+        .card:hover{transform:translateY(-5px);box-shadow:0 10px 40px rgba(0,0,0,0.12);}
+        .card img{width:100%;height:210px;object-fit:cover;display:block;}
+        .card-body{padding:18px;}
+        .card-name{font-family:'Playfair Display',serif;font-size:17px;color:#1a1a1a;margin-bottom:6px;}
+        .card-price{font-size:20px;font-weight:700;color:#1a1a1a;margin-bottom:14px;}
+        .btn{width:100%;padding:11px;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;transition:all 0.2s;margin-bottom:8px;}
+        .btn-primary{background:#0d0d0d;color:white;}
+        .btn-primary:hover{background:#222;}
+        .btn-danger{background:#fee2e2;color:#991b1b;}
+        .btn-danger:hover{background:#fecaca;}
+        .empty{text-align:center;padding:80px 20px;}
+        .empty i{font-size:56px;color:#e8e3db;margin-bottom:16px;display:block;}
+        .empty h2{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:8px;color:#1a1a1a;}
+        .empty p{color:#888;margin-bottom:24px;}
+        .btn-shop{padding:12px 28px;background:#c9a96e;color:white;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;}
+        .toast{position:fixed;bottom:24px;right:24px;background:#0d0d0d;color:white;padding:14px 20px;border-radius:10px;font-size:14px;font-weight:500;border-left:3px solid #c9a96e;opacity:0;transition:all 0.3s;transform:translateY(10px);z-index:9999;}
+        .toast.show{opacity:1;transform:translateY(0);}
+        @media(max-width:480px){.grid{grid-template-columns:1fr;}}
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+    <div class="nav-logo"><i class="fa-solid fa-bag-shopping"></i> ShopEase</div>
+    <div style="width:100px"></div>
+</div>
+
+<div class="page">
+    <h1>My Wishlist ❤️</h1>
+    <div class="grid" id="wishlist-items"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="auth.js"></script>
+<script>
+requireAuth();
+let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+function render(){
+    const c = document.getElementById("wishlist-items");
+    if(!wishlist.length){
+        c.innerHTML = `<div class="empty" style="grid-column:1/-1">
+            <i class="fa-solid fa-heart"></i>
+            <h2>Your wishlist is empty</h2>
+            <p>Save items you love for later</p>
+            <a href="index.html"><button class="btn-shop">Browse Products</button></a>
+        </div>`; return;
+    }
+    c.innerHTML = wishlist.map((item,i) => `
+        <div class="card">
+            <img src="${item.image||'https://via.placeholder.com/240x210'}" onerror="this.src='https://via.placeholder.com/240x210'" alt="${item.name}"/>
+            <div class="card-body">
+                <div class="card-name">${item.name}</div>
+                <div class="card-price">₹${item.price.toLocaleString('en-IN')}</div>
+                <button class="btn btn-primary" onclick="moveToCart(${i})"><i class="fa-solid fa-cart-plus" style="margin-right:6px"></i>Add to Cart</button>
+                <button class="btn btn-danger" onclick="remove(${i})"><i class="fa-solid fa-trash" style="margin-right:6px"></i>Remove</button>
+            </div>
+        </div>`).join("");
+}
+
+function remove(i){ wishlist.splice(i,1); save(); }
+
+function moveToCart(i){
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const item = wishlist[i];
+    const ex = cart.find(c => c.name===item.name);
+    if(ex) ex.quantity++;
+    else cart.push({name:item.name, price:item.price, image:item.image, quantity:1});
+    localStorage.setItem("cart", JSON.stringify(cart));
+    wishlist.splice(i,1);
+    save();
+    toast(`${item.name} moved to cart! 🛒`);
+}
+
+function save(){ localStorage.setItem("wishlist", JSON.stringify(wishlist)); render(); }
+
+function toast(msg){
+    const t = document.getElementById("toast");
+    t.innerText=msg; t.classList.add("show");
+    setTimeout(()=>t.classList.remove("show"), 2500);
+}
+render();
+</script>
+</body>
+</html>
